@@ -137,8 +137,8 @@ loco-app/
 
 ```bash
 # Clone the repository
-git clone https://github.com/<your-username>/el-pollo-loco.git
-cd el-pollo-loco/loco-app
+git clone https://github.com/viktor-wilhelm/loco-app.git
+cd loco-app
 
 # Open in browser — no server needed for local development
 open index.html         # macOS
