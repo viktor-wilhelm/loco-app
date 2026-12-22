@@ -9,7 +9,7 @@ A fast-paced 2D jump & run game for the browser – crafted entirely with vanill
 - Smooth animations & character state machine
 - Responsive UI for desktop & mobile (touch controls)
 - Sound effects & music (with mute option)
-- Progress saving (localStorage)
+- Sound settings (volume and mute) saved in `localStorage`
 - Instantly playable – no installation or build required
 
 Dive into a humorous adventure, defeat the chickens, and become the hero of El Pollo Loco!
@@ -29,7 +29,6 @@ Dive into a humorous adventure, defeat the chickens, and become the hero of El P
 | Move right   | `→` Arrow Right         |
 | Move left    | `←` Arrow Left          |
 | Jump         | `↑` Arrow Up or `Space` |
-| Duck         | `↓` Arrow Down          |
 | Throw bottle | `D`                     |
 
 - Collect **coins** to increase your score
@@ -44,44 +43,49 @@ The project follows an **OOP class hierarchy** with a single rendering loop via 
 
 ```
 DrawableObject
+├── Coin                  — collectible coin
+├── BottlePickup          — collectible salsa bottle
+├── StatusBar             — HUD bar
 └── MovableObject
     ├── Character         — player-controlled character with full animation state machine
-    ├── Chicken           — standard enemy, patrolling
-    ├── SmallChicken      — fast, small enemy
-    ├── BossChicken       — alternate boss enemy
+    ├── Chicken           — standard enemy, walks left
+    ├── SmallChicken      — small enemy
+    ├── BossChicken       — minion spawned by the Endboss
     ├── Endboss           — main boss enemy with alert/attack phases
-    ├── Coin              — collectible coin
-    ├── BottlePickup      — collectible salsa bottle
     ├── ThrowableObject   — thrown salsa bottle
     ├── BackgroundObject  — parallax background layer
-    ├── Cloud             — decorative, auto-scrolling
-    └── StatusBar         — HUD element for health / bottles / coins
+    └── Cloud             — decorative, auto-scrolling
 ```
 
 **Core files:**
 
-| File                                | Responsibility                                        |
-| ----------------------------------- | ----------------------------------------------------- |
-| `js/game.js`                        | Entry point — initialises canvas, world, and keyboard |
-| `js/assets.js`                      | Centralised image/audio asset registry                |
-| `js/fullscreen.js`                  | Fullscreen toggle logic                               |
-| `js/include-html.js`                | Loads HTML templates dynamically                      |
-| `js/intervals.js`                   | Manages game intervals/timers                         |
-| `models/world.class.js`             | Game loop, collision detection, draw cycle            |
-| `models/character.class.js`         | Player input, animation states, physics               |
-| `models/chicken.class.js`           | Standard enemy logic                                  |
-| `models/small-chicken.class.js`     | Small enemy logic                                     |
-| `models/boss-chicken.class.js`      | Alternate boss logic                                  |
-| `models/endboss.class.js`           | Main boss logic                                       |
-| `models/coin.class.js`              | Collectible coin logic                                |
-| `models/bottle-pickup.class.js`     | Collectible salsa bottle logic                        |
-| `models/throwable-object.class.js`  | Thrown salsa bottle logic                             |
-| `models/background-object.class.js` | Parallax background layers                            |
-| `models/cloud.class.js`             | Decorative cloud logic                                |
-| `models/status-bar.class.js`        | HUD for health, bottles, coins                        |
-| `models/keyboard.class.js`          | Keyboard input handler                                |
-| `models/level.class.js`             | Level data container                                  |
-| `levels/level1.js`                  | Enemy, coin, bottle, and background placement         |
+| File                                   | Responsibility                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `js/game.js`                           | Entry point, menu, volume, keyboard and touch bindings                  |
+| `js/assets.js`                         | Centralised image path registry                                         |
+| `js/fullscreen.js`                     | Fullscreen toggle logic                                                 |
+| `js/include-html.js`                   | Loads HTML templates dynamically                                        |
+| `js/intervals.js`                      | Manages game intervals/timers                                           |
+| `models/world.class.js`                | Game state and logic loops, enemy collisions, bottle throwing, win/lose |
+| `models/world-renderer.class.js`       | Canvas rendering, HUD, parallax and end-screen overlays                 |
+| `models/world-item-collector.class.js` | Coin and bottle collection                                              |
+| `models/drawable-object.class.js`      | Base class: image loading and drawing                                   |
+| `models/movable-object.class.js`       | Base class: movement, gravity, collisions, energy                       |
+| `models/character.class.js`            | Player movement, animation states, death handling                       |
+| `models/chicken.class.js`              | Standard enemy logic                                                    |
+| `models/small-chicken.class.js`        | Small enemy logic                                                       |
+| `models/boss-chicken.class.js`         | Minion spawned by the Endboss when hit                                  |
+| `models/endboss.class.js`              | Main boss logic                                                         |
+| `models/coin.class.js`                 | Collectible coin logic                                                  |
+| `models/bottle-pickup.class.js`        | Collectible salsa bottle logic                                          |
+| `models/throwable-object.class.js`     | Thrown salsa bottle logic                                               |
+| `models/background-object.class.js`    | Parallax background layers                                              |
+| `models/cloud.class.js`                | Decorative cloud logic                                                  |
+| `models/status-bar.class.js`           | HUD for health, coins, bottles, Endboss                                 |
+| `models/audio.class.js`                | Sound effects, background music, volume and mute                        |
+| `models/keyboard.class.js`             | Key state flags                                                         |
+| `models/level.class.js`                | Level data container                                                    |
+| `levels/level1.js`                     | Enemy, coin, bottle, and background placement                           |
 
 ## Project Structure
 
@@ -112,6 +116,8 @@ loco-app/
 │   ├── small-chicken.class.js
 │   ├── status-bar.class.js
 │   ├── throwable-object.class.js
+│   ├── world-item-collector.class.js
+│   ├── world-renderer.class.js
 │   └── world.class.js
 ├── levels/
 │   └── level1.js
@@ -178,7 +184,7 @@ A local server is needed because the overlay templates in `templates/` are loade
 
 [![Email](https://img.shields.io/badge/Email-contact%40wilhelm--global.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:contact@wilhelm-global.com)
 [![GitHub](https://img.shields.io/badge/GitHub-viktor--wilhelm-24292f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/viktor-wilhelm)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-viktor--wilhelm-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/viktor-wilhelm-802b4a332/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-viktor--wilhelm-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/viktor-wilhelm/)
 
 ## License
 
