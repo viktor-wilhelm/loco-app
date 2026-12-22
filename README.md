@@ -135,22 +135,26 @@ loco-app/
 
 ## Getting Started
 
+### Prerequisites
+
+- A modern web browser (Chrome, Firefox, Safari, or Edge)
+- A local static server (e.g. Python 3 or VS Code with the Live Server extension)
+
+### Installation
+
 ```bash
-# Clone the repository
 git clone https://github.com/viktor-wilhelm/loco-app.git
 cd loco-app
-
-# Open in browser — no server needed for local development
-open index.html         # macOS
-xdg-open index.html     # Linux
-start index.html        # Windows
+python3 -m http.server 8000
 ```
 
-> For features that require a local server (e.g. audio autoplay policies), use:
->
-> ```bash
-> npx serve .
-> ```
+Then open `http://localhost:8000`. No build step or dependencies are required.
+
+Alternatively, open the `loco-app` folder in VS Code, right-click `index.html` and choose
+"Open with Live Server".
+
+A local server is needed because the overlay templates in `templates/` are loaded with
+`fetch`, which does not work when `index.html` is opened directly from disk.
 
 ## Browser Support
 
